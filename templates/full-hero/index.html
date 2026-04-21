@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --navy: #212070;
+        --cyan: #06abeb;
+        --pink: #dc298d;
+        --dark: #00002d;
+      }
+
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+
+      html, body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--dark);
+        font-family: 'Inter', system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      /* ── Background ken-burns wrapper ─────────────── */
+      #bg {
+        position: absolute;
+        inset: -120px -200px; /* overshoot so pan never reveals edge */
+        background: url('assets/skyline.jpg') center / cover no-repeat;
+        transform-origin: center center;
+      }
+
+      /* ── Dark gradient overlay ─────────────────────── */
+      #overlay {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(ellipse 90% 70% at 50% 55%, rgba(0,0,45,0.78) 0%, transparent 100%),
+          linear-gradient(to bottom,
+            rgba(0,0,45,0.60) 0%,
+            rgba(0,0,45,0.42) 45%,
+            rgba(0,0,45,0.82) 100%);
+      }
+
+      /* ── Content layer ─────────────────────────────── */
+      #content {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 0 120px;
+      }
+
+      /* Logo */
+      #logo {
+        position: absolute;
+        top: 52px;
+        left: 72px;
+        height: 64px;
+        width: auto;
+        opacity: 0;
+        filter: brightness(0) invert(1); /* white version */
+        will-change: opacity;
+      }
+
+      /* Badge */
+      #badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 12px 32px;
+        border-radius: 100px;
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        color: var(--cyan);
+        background: rgba(6, 171, 235, 0.12);
+        border: 1.5px solid rgba(6, 171, 235, 0.45);
+        margin-bottom: 44px;
+        opacity: 0;
+        will-change: transform, opacity;
+      }
+
+      /* Headline */
+      .h-line {
+        display: block;
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -0.025em;
+        opacity: 0;
+        will-change: transform, opacity;
+        filter: drop-shadow(0 4px 28px rgba(0,0,45,0.65));
+      }
+      .h-line1 { font-size: 102px; color: #fff; margin-bottom: 0; }
+      .h-line2 {
+        font-size: 102px;
+        background: linear-gradient(135deg, var(--cyan) 0%, var(--pink) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0;
+      }
+      .h-line3 { font-size: 80px; color: rgba(255,255,255,0.92); margin-bottom: 0; }
+
+      /* Subtext */
+      #subtext {
+        font-size: 26px;
+        font-weight: 400;
+        color: rgba(255,255,255,0.70);
+        max-width: 1200px;
+        line-height: 1.6;
+        margin-top: 36px;
+        opacity: 0;
+        will-change: opacity;
+      }
+
+      /* ── Stats bar (Act 2) ─────────────────────────── */
+      #stats-bar {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 220px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0;
+        opacity: 0;
+        background: linear-gradient(to top, rgba(0,0,45,0.92) 0%, rgba(0,0,45,0.0) 100%);
+        padding: 0 120px;
+        will-change: opacity;
+      }
+
+      .stat {
+        flex: 1;
+        text-align: center;
+        padding: 0 24px;
+        opacity: 0;
+        will-change: transform, opacity;
+      }
+      .stat-divider {
+        width: 1px;
+        height: 72px;
+        background: rgba(255,255,255,0.18);
+        flex-shrink: 0;
+      }
+      .stat-number {
+        font-size: 56px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1;
+        margin-bottom: 8px;
+      }
+      .stat-label {
+        font-size: 18px;
+        font-weight: 500;
+        color: rgba(255,255,255,0.60);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+      .cyan { color: var(--cyan); }
+      .pink { color: var(--pink); }
+
+      /* ── Bottom bar ────────────────────────────────── */
+      #bottom-bar {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--cyan) 0%, var(--pink) 100%);
+        transform-origin: left center;
+        transform: scaleX(0);
+        will-change: transform;
+      }
+
+      /* ── URL label ─────────────────────────────────── */
+      #url-label {
+        position: absolute;
+        bottom: 56px;
+        right: 72px;
+        font-size: 22px;
+        font-weight: 600;
+        color: rgba(255,255,255,0.45);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        opacity: 0;
+        will-change: opacity;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="msw-hero"
+      data-start="0"
+      data-duration="15"
+      data-width="1920"
+      data-height="1080"
+    >
+
+      <!-- Ken-burns background -->
+      <div id="bg" class="clip" data-start="0" data-duration="15" data-track-index="0"></div>
+
+      <!-- Overlay -->
+      <div id="overlay" class="clip" data-start="0" data-duration="15" data-track-index="1"></div>
+
+      <!-- Mount Sinai Logo -->
+      <img id="logo" class="clip" src="assets/logo.png"
+           data-start="0" data-duration="15" data-track-index="2"
+           alt="Mount Sinai" />
+
+      <!-- Text content -->
+      <div id="content" class="clip" data-start="0" data-duration="15" data-track-index="3">
+        <span id="badge">Mount Sinai West &middot; Agentic Laboratory</span>
+        <h1>
+          <span class="h-line h-line1">Healthcare Teams Building</span>
+          <span class="h-line h-line2">Production Software</span>
+          <span class="h-line h-line3">In Weeks, Not Years</span>
+        </h1>
+        <p id="subtext">
+          Clinicians, nurses, administrators and operations teams transforming
+          domain expertise into HIPAA-compliant applications with AI-assisted development.
+        </p>
+      </div>
+
+      <!-- Stats bar (Act 2: fades in at ~6s) -->
+      <div id="stats-bar" class="clip" data-start="0" data-duration="15" data-track-index="4">
+        <div class="stat" id="s1">
+          <div class="stat-number cyan">5+</div>
+          <div class="stat-label">Production Apps</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat" id="s2">
+          <div class="stat-number pink">92%+</div>
+          <div class="stat-label">AI-Assisted Code</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat" id="s3">
+          <div class="stat-number cyan">$1.5M+</div>
+          <div class="stat-label">Cost Savings</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat" id="s4">
+          <div class="stat-number pink">2–6 wks</div>
+          <div class="stat-label">Deploy Cycle</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat" id="s5">
+          <div class="stat-number cyan">3.7×</div>
+          <div class="stat-label">ROI per Dollar</div>
+        </div>
+      </div>
+
+      <!-- URL -->
+      <div id="url-label" class="clip" data-start="0" data-duration="15" data-track-index="5">
+        mswlab.ai
+      </div>
+
+      <!-- Bottom accent bar -->
+      <div id="bottom-bar" class="clip" data-start="0" data-duration="15" data-track-index="6"></div>
+
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // ── Ken Burns ────────────────────────────────────
+      tl.fromTo('#bg',
+        { scale: 1.0, x: 0, y: 0 },
+        { scale: 1.28, x: -60, y: 20, duration: 15, ease: 'power1.inOut' },
+        0
+      );
+
+      // ── Bottom bar sweep ──────────────────────────────
+      tl.to('#bottom-bar', { scaleX: 1, duration: 14, ease: 'none' }, 1.0);
+
+      // ── Mount Sinai Logo ──────────────────────────────
+      tl.to('#logo', { opacity: 0.85, duration: 1.0, ease: 'power2.out' }, 0.4);
+
+      // ── Badge ─────────────────────────────────────────
+      tl.fromTo('#badge',
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' },
+        0.7
+      );
+
+      // ── Headline lines ────────────────────────────────
+      tl.fromTo('.h-line1',
+        { opacity: 0, y: 40 },
+        { opacity: 1, y: 0, duration: 0.75, ease: 'power3.out' },
+        1.1
+      );
+      tl.fromTo('.h-line2',
+        { opacity: 0, y: 40 },
+        { opacity: 1, y: 0, duration: 0.75, ease: 'power3.out' },
+        1.4
+      );
+      tl.fromTo('.h-line3',
+        { opacity: 0, y: 40 },
+        { opacity: 1, y: 0, duration: 0.75, ease: 'power3.out' },
+        1.7
+      );
+
+      // ── Subtext ───────────────────────────────────────
+      tl.to('#subtext', { opacity: 1, duration: 1.0, ease: 'power2.out' }, 2.6);
+
+      // ── Stats bar rises at ~6s ─────────────────────────
+      tl.to('#stats-bar', { opacity: 1, duration: 1.2, ease: 'power2.out' }, 6.0);
+      tl.fromTo('#s1', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 6.5);
+      tl.fromTo('#s2', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 6.8);
+      tl.fromTo('#s3', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 7.1);
+      tl.fromTo('#s4', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 7.4);
+      tl.fromTo('#s5', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 7.7);
+
+      // ── URL label ─────────────────────────────────────
+      tl.to('#url-label', { opacity: 1, duration: 1.0, ease: 'power2.out' }, 9.0);
+
+      window.__timelines['msw-hero'] = tl;
+    </script>
+  </body>
+</html>

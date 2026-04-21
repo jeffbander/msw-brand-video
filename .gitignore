@@ -1,0 +1,8 @@
+# Local-only
+.DS_Store
+renders/
+node_modules/
+*.log
+
+# Don't check in the zip bundle — it's built on release
+/msw-brand-video.plugin

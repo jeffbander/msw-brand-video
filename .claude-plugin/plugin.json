@@ -1,0 +1,19 @@
+{
+  "name": "msw-brand-video",
+  "version": "1.0.0",
+  "description": "Generate Mount Sinai / MSW AI Lab branded videos with Hyperframes (HTML \u2192 MP4). Deterministic hero videos, marketing clips, conference intros, and background loops \u2014 no AI-hallucinated text. Ships two validated templates (full-hero and bg-only), brand tokens, Ken Burns skyline asset, and Mount Sinai logo.",
+  "author": {
+    "name": "MSW AI Lab",
+    "homepage": "https://mswlab.ai"
+  },
+  "keywords": [
+    "video",
+    "hyperframes",
+    "gsap",
+    "mount-sinai",
+    "msw-ai-lab",
+    "ken-burns",
+    "branded-video",
+    "marketing"
+  ]
+}
